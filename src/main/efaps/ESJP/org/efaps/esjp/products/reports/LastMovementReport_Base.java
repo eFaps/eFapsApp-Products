@@ -54,7 +54,6 @@ import org.efaps.esjp.products.Inventory;
 import org.efaps.esjp.products.Inventory_Base.InventoryBean;
 import org.efaps.esjp.products.StorageGroup;
 import org.efaps.esjp.products.util.Products;
-import org.efaps.ui.wicket.models.EmbeddedLink;
 import org.efaps.util.EFapsException;
 import org.joda.time.DateTime;
 import org.joda.time.Days;
@@ -65,7 +64,6 @@ import net.sf.dynamicreports.report.builder.DynamicReports;
 import net.sf.dynamicreports.report.builder.column.ComponentColumnBuilder;
 import net.sf.dynamicreports.report.builder.column.TextColumnBuilder;
 import net.sf.dynamicreports.report.builder.component.GenericElementBuilder;
-import net.sf.dynamicreports.report.builder.expression.AbstractComplexExpression;
 import net.sf.dynamicreports.report.builder.grid.ColumnGridComponentBuilder;
 import net.sf.dynamicreports.report.builder.grid.ColumnTitleGroupBuilder;
 import net.sf.dynamicreports.report.builder.group.ColumnGroupBuilder;
@@ -729,7 +727,8 @@ public abstract class LastMovementReport_Base
                             .getDBProperty("Group.Product"));
             if (getExType().equals(ExportType.HTML)) {
                 final GenericElementBuilder linkElement = DynamicReports.cmp.genericElement("http://www.efaps.org",
-                                "efapslink").addParameter(EmbeddedLink.JASPER_PARAMETERKEY, new ProductLinkExpression())
+                                "efapslink")
+                                //.addParameter(EmbeddedLink.JASPER_PARAMETERKEY, new ProductLinkExpression())
                                 .setHeight(12).setWidth(25);
                 final ComponentColumnBuilder linkColumn = DynamicReports.col.componentColumn(linkElement).setTitle("");
                 prodTitleGroup.add(linkColumn);
@@ -811,35 +810,6 @@ public abstract class LastMovementReport_Base
             grids.add(outGroup);
             grids.add(inGroup);
             _builder.columnGrid(grids.toArray(new ColumnGridComponentBuilder[grids.size()]));
-        }
-    }
-
-    /**
-     * Expression used to render a link for the UserInterface.
-     */
-    public static class ProductLinkExpression
-        extends AbstractComplexExpression<EmbeddedLink>
-    {
-
-        /**
-         * Needed for serialization.
-         */
-        private static final long serialVersionUID = 1L;
-
-        /**
-         * Costructor.
-         */
-        public ProductLinkExpression()
-        {
-            addExpression(DynamicReports.field("prodOID", String.class));
-        }
-
-        @Override
-        public EmbeddedLink evaluate(final List<?> _values,
-                                     final ReportParameters _reportParameters)
-        {
-            final String oid = (String) _values.get(0);
-            return EmbeddedLink.getJasperLink(oid);
         }
     }
 

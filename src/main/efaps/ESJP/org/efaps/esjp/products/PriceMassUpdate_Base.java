@@ -47,7 +47,6 @@ import org.efaps.eql.EQL;
 import org.efaps.esjp.ci.CIERP;
 import org.efaps.esjp.ci.CIFormProducts;
 import org.efaps.esjp.ci.CIProducts;
-import org.efaps.esjp.ci.CITableProducts;
 import org.efaps.esjp.common.AbstractCommon;
 import org.efaps.esjp.common.datetime.DateAndTimeUtils;
 import org.efaps.esjp.db.InstanceUtils;
@@ -55,8 +54,6 @@ import org.efaps.esjp.erp.CurrencyInst;
 import org.efaps.esjp.erp.NumberFormatter;
 import org.efaps.esjp.products.util.Products;
 import org.efaps.esjp.ui.rest.provider.ITableProvider;
-import org.efaps.ui.wicket.models.field.UIField;
-import org.efaps.ui.wicket.models.objects.AbstractUIPageObject;
 import org.efaps.util.EFapsException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -268,46 +265,25 @@ public abstract class PriceMassUpdate_Base
         throws EFapsException
     {
         final Return ret = new Return();
-        if (isRest()) {
-            final var payload = (Map<String, Object>) parameter.get(ParameterValues.PAYLOAD);
-            final var priceGroupInst = Instance.get((String) payload.get("priceGroupLink"));
-            final List<String> selectedOids = (List<String>) payload.get("eFapsSelectedOids");
-            final Collection<Map<String, Object>> valueList = new ArrayList<>();
-            for (final String oid : selectedOids) {
-                final Map<String, Object> map = new HashMap<>();
-                valueList.add(map);
-                map.put("currentPrice", "");
-                final var prodInst = Instance.get(oid);
-                if (InstanceUtils.isKindOf(prodInst, CIProducts.ProductAbstract)) {
-                    final var price = ProductPrice.getPrice(prodInst, CIProducts.ProductPricelistRetail,
-                                    priceGroupInst);
-                    if (price != null) {
-                        map.put("currentPrice", price.getAmount());
-                        map.put("currency", price.getCurrencyId());
-                    }
+        final var payload = (Map<String, Object>) parameter.get(ParameterValues.PAYLOAD);
+        final var priceGroupInst = Instance.get((String) payload.get("priceGroupLink"));
+        final List<String> selectedOids = (List<String>) payload.get("eFapsSelectedOids");
+        final Collection<Map<String, Object>> valueList = new ArrayList<>();
+        for (final String oid : selectedOids) {
+            final Map<String, Object> map = new HashMap<>();
+            valueList.add(map);
+            map.put("currentPrice", "");
+            final var prodInst = Instance.get(oid);
+            if (InstanceUtils.isKindOf(prodInst, CIProducts.ProductAbstract)) {
+                final var price = ProductPrice.getPrice(prodInst, CIProducts.ProductPricelistRetail,
+                                priceGroupInst);
+                if (price != null) {
+                    map.put("currentPrice", price.getAmount());
+                    map.put("currency", price.getCurrencyId());
                 }
             }
-            ret.put(ReturnValues.VALUES, valueList);
-        } else {
-
-            final String[] rowKeys = parameter.getParameterValues("eFapsTRID");
-            final Map<String, String> mapping = ((AbstractUIPageObject) ((UIField) parameter
-                            .get(ParameterValues.CLASS))
-                            .getParent()).getUiID2Oid();
-            final List<Instance> instances = new ArrayList<>();
-            for (final String rowKey : rowKeys) {
-                instances.add(Instance.get(mapping.get(rowKey)));
-            }
-            final Collection<Map<String, Object>> valueList = new ArrayList<>();
-            final Map<Instance, String> values = getValues(parameter, instances);
-            for (final Instance inst : instances) {
-                final Map<String, Object> map = new HashMap<>();
-                valueList.add(map);
-                map.put(CITableProducts.Products_PriceMassUpdateTable.currentPrice.name,
-                                values.containsKey(inst) ? values.get(inst) : "");
-            }
-            ret.put(ReturnValues.VALUES, valueList);
         }
+        ret.put(ReturnValues.VALUES, valueList);
         return ret;
     }
 

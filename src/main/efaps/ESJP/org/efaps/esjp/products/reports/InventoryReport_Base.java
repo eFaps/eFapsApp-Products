@@ -48,7 +48,6 @@ import org.efaps.esjp.products.StorageGroup;
 import org.efaps.esjp.products.TreeView;
 import org.efaps.esjp.products.reports.filter.CostTypeFilterValue;
 import org.efaps.esjp.products.util.Products;
-import org.efaps.ui.wicket.models.EmbeddedLink;
 import org.efaps.util.EFapsException;
 import org.joda.time.DateTime;
 
@@ -57,10 +56,8 @@ import net.sf.dynamicreports.report.builder.DynamicReports;
 import net.sf.dynamicreports.report.builder.column.ComponentColumnBuilder;
 import net.sf.dynamicreports.report.builder.column.TextColumnBuilder;
 import net.sf.dynamicreports.report.builder.component.GenericElementBuilder;
-import net.sf.dynamicreports.report.builder.expression.AbstractComplexExpression;
 import net.sf.dynamicreports.report.builder.grid.ColumnTitleGroupBuilder;
 import net.sf.dynamicreports.report.builder.group.ColumnGroupBuilder;
-import net.sf.dynamicreports.report.definition.ReportParameters;
 import net.sf.jasperreports.engine.JRDataSource;
 import net.sf.jasperreports.engine.JRException;
 import net.sf.jasperreports.engine.JRRewindableDataSource;
@@ -302,17 +299,11 @@ public abstract class InventoryReport_Base
                 {
                     final Type ret;
                     if (Products.ACTIVATEINDIVIDUAL.get()) {
-                        switch (getIndividualDisplay(_parameter)) {
-                            case PRODUCT:
-                                ret = CIProducts.Inventory.getType();
-                                break;
-                            case INDIVIDUAL:
-                                ret = CIProducts.InventoryIndividual.getType();
-                                break;
-                            default:
-                                ret = super.getInventoryType(_parameter);
-                                break;
-                        }
+                        ret = switch (getIndividualDisplay(_parameter)) {
+                            case PRODUCT -> CIProducts.Inventory.getType();
+                            case INDIVIDUAL -> CIProducts.InventoryIndividual.getType();
+                            default -> super.getInventoryType(_parameter);
+                        };
                     } else {
                         ret = super.getInventoryType(_parameter);
                     }
@@ -325,17 +316,11 @@ public abstract class InventoryReport_Base
                 {
                     final Type ret;
                     if (Products.ACTIVATEINDIVIDUAL.get()) {
-                        switch (getIndividualDisplay(_parameter)) {
-                            case PRODUCT:
-                                ret = CIProducts.TransactionInOutAbstract.getType();
-                                break;
-                            case INDIVIDUAL:
-                                ret = CIProducts.TransactionIndividualAbstract.getType();
-                                break;
-                            default:
-                                ret = super.getTransactionType(_parameter);
-                                break;
-                        }
+                        ret = switch (getIndividualDisplay(_parameter)) {
+                            case PRODUCT -> CIProducts.TransactionInOutAbstract.getType();
+                            case INDIVIDUAL -> CIProducts.TransactionIndividualAbstract.getType();
+                            default -> super.getTransactionType(_parameter);
+                        };
                     } else {
                         ret = super.getTransactionType(_parameter);
                     }
@@ -542,7 +527,7 @@ public abstract class InventoryReport_Base
         protected Map<String, Object> getFilterMap(final Parameter _parameter)
             throws EFapsException
         {
-            return ((InventoryReport_Base) getFilteredReport()).getFilterMap(_parameter);
+            return getFilteredReport().getFilterMap(_parameter);
         }
 
         protected boolean showZeroStock(final Parameter _parameter)
@@ -631,7 +616,7 @@ public abstract class InventoryReport_Base
             if (getExType().equals(ExportType.HTML)) {
                 final GenericElementBuilder linkElement = DynamicReports.cmp.genericElement(
                                 "http://www.efaps.org", "efapslink")
-                                .addParameter(EmbeddedLink.JASPER_PARAMETERKEY, new ProductLinkExpression())
+                                //.addParameter(EmbeddedLink.JASPER_PARAMETERKEY, new ProductLinkExpression())
                                 .setHeight(12).setWidth(25);
                 final ComponentColumnBuilder linkColumn = DynamicReports.col.componentColumn(linkElement).setTitle("");
                 _builder.addColumn(linkColumn);
@@ -813,36 +798,6 @@ public abstract class InventoryReport_Base
             beans = _beans;
         }
     }
-
-    /**
-     * Expression used to render a link for the UserInterface.
-     */
-    public static class ProductLinkExpression
-        extends AbstractComplexExpression<EmbeddedLink>
-    {
-
-        /**
-         * Needed for serialization.
-         */
-        private static final long serialVersionUID = 1L;
-
-        /**
-         * Costructor.
-         */
-        public ProductLinkExpression()
-        {
-            addExpression(DynamicReports.field("prodOID", String.class));
-        }
-
-        @Override
-        public EmbeddedLink evaluate(final List<?> _values,
-                                     final ReportParameters _reportParameters)
-        {
-            final String oid = (String) _values.get(0);
-            return EmbeddedLink.getJasperLink(oid);
-        }
-    }
-
 
     /**
      * The Class ReportInventoryBean.

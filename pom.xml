@@ -123,9 +123,15 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
-                    <suiteXmlFiles>
-                        <suiteXmlFile>${basedir}/src/test/resources/testng.xml</suiteXmlFile>
-                    </suiteXmlFiles>
+                    <dependenciesToScan>
+                        <dependency>org.efaps:efaps-tests</dependency>
+                    </dependenciesToScan>
+                    <systemPropertyVariables>
+                        <application>eFapsApp-Products</application>
+                        <baseFolder>${basedir}/src/main/efaps</baseFolder>
+                        <ciClass>org.efaps.esjp.ci.CIERP</ciClass>
+                        <regex4MenuLabelExclude>.*_Menu.Label$</regex4MenuLabelExclude>
+                    </systemPropertyVariables>
                 </configuration>
             </plugin>
             <plugin>

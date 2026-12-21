@@ -64,7 +64,6 @@ import org.efaps.esjp.ci.CIProducts;
 import org.efaps.esjp.ci.CITableProducts;
 import org.efaps.esjp.common.datetime.JodaTimeUtils;
 import org.efaps.esjp.common.parameter.ParameterUtil;
-import org.efaps.esjp.common.util.InterfaceUtils;
 import org.efaps.esjp.db.InstanceUtils;
 import org.efaps.esjp.erp.AbstractWarning;
 import org.efaps.esjp.erp.CommonDocument;
@@ -1308,7 +1307,7 @@ public abstract class Transaction_Base
             }
             js.append(getTableRemoveScript(_parameter, "inventoryTable", false, false)).append(getTableAddNewRowsScript(
                             _parameter, "inventoryTable", strValues, null, false, false, noEscape));
-            ret.put(ReturnValues.SNIPLETT, InterfaceUtils.wrappInScriptTag(_parameter, js, true, 1500));
+            //ret.put(ReturnValues.SNIPLETT, InterfaceUtils.wrappInScriptTag(_parameter, js, true, 1500));
         }
         return ret;
     }

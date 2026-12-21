@@ -15,18 +15,14 @@
  */
 package org.efaps.esjp.products.variant;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Properties;
 import java.util.Set;
 import java.util.TreeSet;
 
-import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.StringEscapeUtils;
 import org.efaps.admin.datamodel.Attribute;
 import org.efaps.admin.datamodel.Classification;
@@ -52,10 +48,7 @@ import org.efaps.esjp.ci.CIProducts;
 import org.efaps.esjp.common.AbstractCommon;
 import org.efaps.esjp.products.Product;
 import org.efaps.esjp.products.util.Products;
-import org.efaps.esjp.ui.html.Table;
 import org.efaps.util.EFapsException;
-
-import com.google.common.collect.Sets;
 
 /**
  * @author The eFaps Team
@@ -139,7 +132,7 @@ public abstract class Variant_Base
         if (selected != null) {
             for (final String key : selected) {
                 final VariantWrapper variant = contextMap.get(key);
-                final Map<String, Object> map = new HashMap<String, Object>();
+                final Map<String, Object> map = new HashMap<>();
                 map.put(CIProducts.ProductStandart.Name.name,
                                 getName4Variant(_parameter, _parameter.getCallInstance()));
                 map.put(CIProducts.ProductStandart.Description.name,
@@ -282,18 +275,16 @@ public abstract class Variant_Base
                 access = cmd != null && cmd.getTargetCreateType() != null
                                 && cmd.getTargetCreateType().isCIType(CIProducts.ProductVariantBase);
             }
-        } else {
-            if (_parameter.getInstance().getType().isCIType(CIProducts.ProductVariantBase)) {
-                access = true;
-            } else if (_parameter.getInstance().getType() instanceof Classification) {
-                final PrintQuery print = CachedPrintQuery.get4Request(_parameter.getInstance());
-                final SelectBuilder sel = SelectBuilder.get()
-                                .linkto(((Classification) _parameter.getInstance().getType()).getLinkAttributeName())
-                                .instance();
-                print.addSelect(sel);
-                print.execute();
-                access = print.<Instance>getSelect(sel).getType().isCIType(CIProducts.ProductVariantBase);
-            }
+        } else if (_parameter.getInstance().getType().isCIType(CIProducts.ProductVariantBase)) {
+            access = true;
+        } else if (_parameter.getInstance().getType() instanceof Classification) {
+            final PrintQuery print = CachedPrintQuery.get4Request(_parameter.getInstance());
+            final SelectBuilder sel = SelectBuilder.get()
+                            .linkto(((Classification) _parameter.getInstance().getType()).getLinkAttributeName())
+                            .instance();
+            print.addSelect(sel);
+            print.execute();
+            access = print.<Instance>getSelect(sel).getType().isCIType(CIProducts.ProductVariantBase);
         }
         if (!inverse && access || inverse && !access) {
             ret.put(ReturnValues.TRUE, true);
@@ -312,6 +303,7 @@ public abstract class Variant_Base
         throws EFapsException
     {
         final Return ret = new Return();
+        /**
         final Table table = new Table();
         final PrintQuery print = CachedPrintQuery.get4Request(_parameter.getInstance());
         print.addAttribute(CIProducts.ProductVariantBase.VariantConfig);
@@ -366,6 +358,7 @@ public abstract class Variant_Base
             }
         }
         ret.put(ReturnValues.SNIPLETT, table.toHtml());
+        **/
         return ret;
     }
 

@@ -42,7 +42,8 @@ import org.efaps.esjp.common.jasperreport.AbstractDynamicReport_Base.ExportType;
 import org.efaps.esjp.erp.FilteredReport;
 import org.efaps.esjp.products.Inventory;
 import org.efaps.esjp.products.Inventory_Base.InventoryBean;
-import org.efaps.ui.wicket.models.EmbeddedLink;
+import org.efaps.esjp.products.reports.IndividualVsProductReport_Base.IndividualBean;
+import org.efaps.esjp.products.reports.IndividualVsProductReport_Base.ProductBean;
 import org.efaps.util.EFapsException;
 
 import net.sf.dynamicreports.jasper.builder.JasperReportBuilder;
@@ -52,7 +53,6 @@ import net.sf.dynamicreports.report.builder.column.ComponentColumnBuilder;
 import net.sf.dynamicreports.report.builder.column.TextColumnBuilder;
 import net.sf.dynamicreports.report.builder.component.GenericElementBuilder;
 import net.sf.dynamicreports.report.builder.component.SubreportBuilder;
-import net.sf.dynamicreports.report.builder.expression.AbstractComplexExpression;
 import net.sf.dynamicreports.report.definition.ReportParameters;
 import net.sf.jasperreports.engine.JRDataSource;
 import net.sf.jasperreports.engine.JRException;
@@ -212,16 +212,7 @@ public abstract class IndividualVsProductReport_Base
                 }
 
                 final List<ProductBean> values = new ArrayList<>(beans.values());
-                Collections.sort(values, new Comparator<ProductBean>()
-                {
-
-                    @Override
-                    public int compare(final ProductBean _arg0,
-                                       final ProductBean _arg1)
-                    {
-                        return _arg0.getName().compareTo(_arg1.getName());
-                    }
-                });
+                Collections.sort(values, Comparator.comparing(ProductBean::getName));
                 ret = new JRBeanCollectionDataSource(values);
                 this.filteredReport.cache(_parameter, ret);
             }
@@ -238,7 +229,7 @@ public abstract class IndividualVsProductReport_Base
         protected Map<String, Object> getFilterMap(final Parameter _parameter)
             throws EFapsException
         {
-            return ((IndividualVsProductReport_Base) getFilteredReport()).getFilterMap(_parameter);
+            return getFilteredReport().getFilterMap(_parameter);
         }
 
         @Override
@@ -250,7 +241,7 @@ public abstract class IndividualVsProductReport_Base
             if (getExType().equals(ExportType.HTML)) {
                 final GenericElementBuilder linkElement = DynamicReports.cmp.genericElement(
                                 "http://www.efaps.org", "efapslink")
-                                .addParameter(EmbeddedLink.JASPER_PARAMETERKEY, new ProductLinkExpression())
+                               // .addParameter(EmbeddedLink.JASPER_PARAMETERKEY, new ProductLinkExpression())
                                 .setHeight(12).setWidth(25);
                 final ComponentColumnBuilder linkColumn = DynamicReports.col.componentColumn(linkElement).setTitle("");
                 _builder.addColumn(linkColumn);
@@ -327,7 +318,7 @@ public abstract class IndividualVsProductReport_Base
                                                             throws EFapsException
                         {
                             _queryBldr.addWhereAttrEqValue(CIProducts.Inventory.Product, Instance.get(getOID()));
-                        };
+                        }
 
                     }.getInventory(parameter)) {
                         this.quantity = invBean.getQuantity();
@@ -393,14 +384,7 @@ public abstract class IndividualVsProductReport_Base
 
         public List<IndividualBean> getIndividuals()
         {
-            Collections.sort(this.individuals, new Comparator<IndividualBean>() {
-
-                @Override
-                public int compare(final IndividualBean _arg0,
-                                   final IndividualBean _arg1)
-                {
-                    return _arg0.getName().compareTo(_arg1.getName());
-                }});
+            Collections.sort(this.individuals, Comparator.comparing(IndividualBean::getName));
             return this.individuals;
         }
     }
@@ -428,7 +412,7 @@ public abstract class IndividualVsProductReport_Base
                         {
                             _queryBldr.addType(CIProducts.InventoryIndividual);
                             _queryBldr.addWhereAttrEqValue(CIProducts.Inventory.Product, Instance.get(getOID()));
-                        };
+                        }
 
                     }.getInventory(parameter)) {
                         this.quantity = invBean.getQuantity();
@@ -476,35 +460,6 @@ public abstract class IndividualVsProductReport_Base
         }
     }
 
-    /**
-     * Expression used to render a link for the UserInterface.
-     */
-    public static class ProductLinkExpression
-        extends AbstractComplexExpression<EmbeddedLink>
-    {
-
-        /**
-         * Needed for serialization.
-         */
-        private static final long serialVersionUID = 1L;
-
-        /**
-         * Costructor.
-         */
-        public ProductLinkExpression()
-        {
-            addExpression(DynamicReports.field("OID", String.class));
-        }
-
-        @Override
-        public EmbeddedLink evaluate(final List<?> _values,
-                                     final ReportParameters _reportParameters)
-        {
-            final String oid = (String) _values.get(0);
-            return EmbeddedLink.getJasperLink(oid);
-        }
-    }
-
     public static class SubreportBuilderExp
         extends AbstractSimpleExpression<JasperReportBuilder>
     {
@@ -534,12 +489,12 @@ public abstract class IndividualVsProductReport_Base
         public JasperReportBuilder evaluate(final ReportParameters reportParameters)
         {
             final JasperReportBuilder report = DynamicReports.report().setShowColumnTitle(false)
-                            .setHighlightDetailOddRows(false);;
+                            .setHighlightDetailOddRows(false);
 
             if (this.exportType.equals(ExportType.HTML)) {
                 final GenericElementBuilder linkElement = DynamicReports.cmp.genericElement(
                                 "http://www.efaps.org", "efapslink")
-                                .addParameter(EmbeddedLink.JASPER_PARAMETERKEY, new ProductLinkExpression())
+                              //  .addParameter(EmbeddedLink.JASPER_PARAMETERKEY, new ProductLinkExpression())
                                 .setHeight(12).setWidth(25);
                 final ComponentColumnBuilder linkColumn = DynamicReports.col.componentColumn(linkElement).setTitle("");
                 report.addColumn(linkColumn);

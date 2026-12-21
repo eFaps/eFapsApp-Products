@@ -43,8 +43,6 @@ import org.efaps.esjp.ci.CIFormProducts;
 import org.efaps.esjp.ci.CIProducts;
 import org.efaps.esjp.common.AbstractCommon;
 import org.efaps.esjp.common.uiform.Create;
-import org.efaps.esjp.common.util.InterfaceUtils;
-import org.efaps.esjp.common.util.InterfaceUtils_Base.DojoLibs;
 import org.efaps.esjp.db.InstanceUtils;
 import org.efaps.esjp.erp.AbstractWarning;
 import org.efaps.esjp.erp.IWarning;
@@ -275,7 +273,7 @@ public abstract class ProductFamily_Base
             famInst = Instance.get("");
         }
 
-        StringBuilder js = new StringBuilder()
+        new StringBuilder()
             .append("topic.subscribe('eFaps/expand/")
                 .append(CIFormProducts.Products_ProductFamilyPickerForm.strctBrws.name)
                 .append("', function (e) {\n")
@@ -318,8 +316,7 @@ public abstract class ProductFamily_Base
             .append("}\n")
             .append(" });\n")
             .append(" query('[name=\\'selecteAll\\']').style(\"display\", \"none\");\n");
-        js = InterfaceUtils.wrapInDojoRequire(_parameter, js, DojoLibs.TOPIC, DojoLibs.QUERY, DojoLibs.DOMATTR);
-        ret.put(ReturnValues.SNIPLETT, InterfaceUtils.wrappInScriptTag(_parameter, js, true, 1000));
+        //ret.put(ReturnValues.SNIPLETT, InterfaceUtils.wrappInScriptTag(_parameter, js, true, 1000));
         return ret;
     }
 
@@ -404,15 +401,18 @@ public abstract class ProductFamily_Base
         }
         final List<String> finalParts;
         switch (nameDef) {
-            case LAST:
+            case LAST -> {
                 finalParts = parts.isEmpty() ? parts : parts.subList(0, 1);
                 Collections.reverse(finalParts);
-                break;
-            case ALL:
-            default:
+            }
+            case ALL -> {
                 finalParts = parts;
                 Collections.reverse(finalParts);
-                break;
+            }
+            default -> {
+                finalParts = parts;
+                Collections.reverse(finalParts);
+            }
         }
         return finalParts.isEmpty() ? "" : StringUtils.join(finalParts, separator);
     }

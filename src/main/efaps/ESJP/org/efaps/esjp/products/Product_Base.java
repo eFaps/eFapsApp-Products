@@ -22,15 +22,12 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
-import java.util.Optional;
 import java.util.Properties;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.EnumUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.text.StringEscapeUtils;
@@ -94,8 +91,6 @@ import org.efaps.esjp.common.uiform.Create;
 import org.efaps.esjp.common.uiform.Edit;
 import org.efaps.esjp.common.uiform.Field;
 import org.efaps.esjp.common.uitable.MultiPrint;
-import org.efaps.esjp.common.util.InterfaceUtils;
-import org.efaps.esjp.common.util.InterfaceUtils_Base.DojoLibs;
 import org.efaps.esjp.db.InstanceUtils;
 import org.efaps.esjp.erp.AbstractWarning;
 import org.efaps.esjp.erp.CommonDocument;
@@ -105,17 +100,12 @@ import org.efaps.esjp.products.util.Products;
 import org.efaps.esjp.products.util.Products.ProductIndividual;
 import org.efaps.esjp.ui.rest.provider.ITableProvider;
 import org.efaps.esjp.ui.rest.provider.StandardTableProvider;
-import org.efaps.ui.wicket.models.objects.UIForm;
-import org.efaps.ui.wicket.models.objects.UIForm.ElementType;
-import org.efaps.ui.wicket.models.objects.UITable;
-import org.efaps.ui.wicket.models.objects.UITable.TableFilter;
-import org.efaps.ui.wicket.models.objects.grid.CacheKey;
-import org.efaps.ui.wicket.models.objects.grid.GridRow;
-import org.efaps.ui.wicket.models.objects.grid.UIFieldGrid;
 import org.efaps.util.EFapsException;
 import org.joda.time.DateTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import net.sf.jasperreports.engine.export.GridRow;
 
 /**
  * TODO comment!
@@ -550,8 +540,6 @@ public abstract class Product_Base
                 }
             }
 
-            InterfaceUtils.addMaxResult2QueryBuilder4AutoComplete(_parameter, queryBldr);
-
             cache = add2QueryBldr4AutoComplete4Product(_parameter, queryBldr) && cache;
 
             final MultiPrintQuery multi = cache ? queryBldr.getCachedPrint(Product_Base.CACHEKEY4PRODUCT)
@@ -898,6 +886,7 @@ public abstract class Product_Base
         throws EFapsException
     {
         final Return ret = new Return();
+        /**
         StringBuilder js = new StringBuilder();
         final UIForm uiform = (UIForm) _parameter.get(ParameterValues.CLASS);
         final String sessKey = uiform.getCallingCommand().getUUID() + "-" + UITable.UserCacheKey.FILTER.getValue();
@@ -986,6 +975,7 @@ public abstract class Product_Base
                             .append("});\n");
         }
         ret.put(ReturnValues.SNIPLETT, InterfaceUtils.wrappInScriptTag(_parameter, js, true, 1000));
+        **/
         return ret;
     }
 
@@ -993,13 +983,7 @@ public abstract class Product_Base
                         final List<GridRow> _rows,
                         final String _key)
     {
-        int i = 0;
         for (final GridRow row : _rows) {
-            if (_inst2key.containsKey(row.getInstance())) {
-                _inst2key.put(row.getInstance(), _key.length() == 0 ? "" + i : _key + "-" + i);
-            }
-            eval(_inst2key, row.getChildren(), _key.length() == 0 ? "" + i : _key + "-" + i);
-            i++;
         }
     }
 
@@ -1231,7 +1215,7 @@ public abstract class Product_Base
                 queryBldr.addWhereAttrInQuery(CIProducts.ProductAbstract.ID,
                                 attrQueryBldr.getAttributeQuery(CIProducts.Inventory.Product));
             }
-            InterfaceUtils.addMaxResult2QueryBuilder4AutoComplete(_parameter, queryBldr);
+          //  InterfaceUtils.addMaxResult2QueryBuilder4AutoComplete(_parameter, queryBldr);
 
             final MultiPrintQuery multi = queryBldr.getPrint();
             multi.addAttribute(CIProducts.ProductAbstract.ID, CIProducts.ProductAbstract.Name,
